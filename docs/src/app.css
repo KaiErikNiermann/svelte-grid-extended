@@ -182,7 +182,7 @@
 	}
 
 	/* Jumping to a heading leaves it below the header and the bar instead of under them. */
-	.docs-frame .prose :is(h2, h3)[id] {
+	.docs-frame :is(h2, h3)[id] {
 		scroll-margin-block-start: 7.5rem;
 	}
 
@@ -191,7 +191,7 @@
 			@apply hidden;
 		}
 
-		.docs-frame .prose :is(h2, h3)[id] {
+		.docs-frame :is(h2, h3)[id] {
 			scroll-margin-block-start: 4.5rem;
 		}
 

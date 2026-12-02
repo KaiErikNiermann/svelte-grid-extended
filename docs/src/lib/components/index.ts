@@ -7,3 +7,4 @@ export { default as CodeCopyEnhancer } from './CodeCopyEnhancer.svelte';
 export { default as SearchPalette } from './SearchPalette.svelte';
 export { default as TwoslashEnhancer } from './TwoslashEnhancer.svelte';
 export { default as Note } from './Note.svelte';
+export { default as TocFrame } from './TocFrame.svelte';

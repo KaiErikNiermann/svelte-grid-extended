@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Collision } from '@appulsauce/svelte-grid';
-	import { Note } from '#lib/components/index.ts';
+	import { Note, TocFrame } from '#lib/components/index.ts';
 	import ModeGrid from './ModeGrid.svelte';
 	import { freshId, type ScenarioSpec, type Spec } from './types';
 
@@ -249,12 +249,14 @@
 
 	const sections = [
 		{
+			id: 'shift',
 			title: 'Shift: making way for a drag',
 			intro:
 				'How collision="shift" moves items while one is dragged. The layout is recomputed from where the items were when the drag started, so only the drop keeps it.',
 			cases: shiftCases
 		},
 		{
+			id: 'placement',
 			title: 'Placement in every mode',
 			intro:
 				'What each collision mode does when the app adds or moves items, including while the user is dragging.',
@@ -273,61 +275,62 @@
 	<title>Placement Scenarios - Svelte Grid</title>
 </svelte:head>
 
-<div class="prose mb-6">
-	<h1>Placement Scenarios</h1>
-	<p>
-		Each case has a fixed id, so it can be referred to directly, for example "P2 in push looks
-		wrong". The readout below each grid shows every item's position and size, and flags overlaps.
-	</p>
-</div>
-
-<div class="mb-10">
-	<Note>
+<TocFrame>
+	<div class="prose mb-6">
+		<h1>Placement Scenarios</h1>
 		<p>
-			If you disagree with a behaviour shown here, think it is wrong, or find it broken, please
-			<a
-				href="https://github.com/KaiErikNiermann/svelte-grid-extended/issues"
-				target="_blank"
-				rel="noopener noreferrer">open an issue on GitHub</a
-			>
-			and refer to the case by its id, for example "P4 in push". It is fine to open an issue even if you
-			are not sure it is a bug, and suggestions are welcome.
+			Each case has a fixed id, so it can be referred to directly, for example "P2 in push looks
+			wrong". The readout below each grid shows every item's position and size, and flags overlaps.
 		</p>
-	</Note>
-</div>
+	</div>
 
-<div class="flex flex-col gap-12">
-	{#each sections as section (section.title)}
-		<section class="flex flex-col gap-8">
-			<div class="prose">
-				<h2>{section.title}</h2>
-				<p>{section.intro}</p>
-			</div>
-			<div class="cases">
-				{#each section.cases as s (s.id)}
-					<article
-						id={s.id}
-						class="case flex flex-col gap-3 scroll-mt-20 rounded-lg border border-border p-4"
-						data-modes={s.modes.length > 1 ? 'many' : 'one'}
-					>
-						<h3 class="text-lg font-semibold">
-							<a href={`#${s.id}`} class="hover:underline">{s.id}</a> · {s.title}
-						</h3>
-						<p class="text-sm">{s.steps}</p>
-						{#if typeof s.expect === 'string' && s.modes.length > 1}
-							<p class="text-sm text-muted-foreground">Expect: {s.expect}</p>
-						{/if}
-						<div class="modes">
-							{#each s.modes as mode (mode)}
-								<ModeGrid scenario={s} {mode} expect={expectFor(s, mode)} />
-							{/each}
-						</div>
-					</article>
-				{/each}
-			</div>
-		</section>
-	{/each}
-</div>
+	<div class="mb-10">
+		<Note>
+			<p>
+				If you disagree with a behaviour shown here, think it is wrong, or find it broken, please
+				<a
+					href="https://github.com/KaiErikNiermann/svelte-grid-extended/issues"
+					target="_blank"
+					rel="noopener noreferrer">open an issue on GitHub</a
+				>
+				and refer to the case by its id, for example "P4 in push". It is fine to open an issue even if
+				you are not sure it is a bug, and suggestions are welcome.
+			</p>
+		</Note>
+	</div>
+
+	<div class="flex flex-col gap-12">
+		{#each sections as section (section.id)}
+			<section class="flex flex-col gap-8">
+				<div class="prose">
+					<h2 id={section.id}>{section.title}</h2>
+					<p>{section.intro}</p>
+				</div>
+				<div class="cases">
+					{#each section.cases as s (s.id)}
+						<article
+							class="case flex flex-col gap-3 rounded-lg border border-border p-4"
+							data-modes={s.modes.length > 1 ? 'many' : 'one'}
+						>
+							<h3 id={s.id} class="text-lg font-semibold">
+								<a href={`#${s.id}`} class="hover:underline">{s.id}</a> · {s.title}
+							</h3>
+							<p class="text-sm">{s.steps}</p>
+							{#if typeof s.expect === 'string' && s.modes.length > 1}
+								<p class="text-sm text-muted-foreground">Expect: {s.expect}</p>
+							{/if}
+							<div class="modes">
+								{#each s.modes as mode (mode)}
+									<ModeGrid scenario={s} {mode} expect={expectFor(s, mode)} />
+								{/each}
+							</div>
+						</article>
+					{/each}
+				</div>
+			</section>
+		{/each}
+	</div>
+</TocFrame>
 
 <style>
 	/* As many cards per row as fit at 16rem each: one on a phone, two or three on wider screens. */
