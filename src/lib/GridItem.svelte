@@ -4,7 +4,7 @@
 	import { coordinate2size, calcPosition, snapOnMove, snapOnResize, type SnapGridParams } from './utils/item';
 	import { blockingRow, hasCollisions, getCollisions, getAvailablePosition } from './utils/grid';
 	import { assignBox, parseCoordinate, parseSize, type Box } from './utils/placement';
-	import { displaceStep, type DragState, type Placed } from './utils/displace';
+	import { displaceStep, nearestFree, type DragState, type Placed } from './utils/displace';
 	import { leftPress, waitsForPress } from './utils/press';
 
 	import type { LayoutItem, GridItemProps } from './types';
@@ -444,22 +444,55 @@
 		}
 	}
 
-	/** Ends a shift drag without a drop: items the drag moved go back where they started, when that cell is still free. */
+	/**
+	 * Ends a shift drag without a drop: items the drag moved go back where they started. An item
+	 * whose cell is held by another that has yet to go back waits for it, so the pass repeats
+	 * until nothing moves. One that still cannot go back and now overlaps another item (the app
+	 * moved items during the drag) takes the free cell nearest its start, so a cancel never
+	 * leaves items on top of each other.
+	 */
 	function abortShift() {
 		if (!shiftState) return;
-		for (const [otherId, start] of shiftSnapshot) {
-			const other = gridParams.items[otherId];
-			const expected = shiftExpected.get(otherId);
-			// Skip items the app moved itself during the drag, and ones already home.
-			if (!other || !expected || other.x !== expected.x || other.y !== expected.y) continue;
-			if (other.x === start.x && other.y === start.y) continue;
-			if (hasCollisions({ ...other, x: start.x, y: start.y }, Object.values(gridParams.items))) continue;
-			other.x = start.x;
-			other.y = start.y;
+		const away = displacedByDrag();
+		const moveTo = (other: LayoutItem, cell: { x: number; y: number }) => {
+			other.x = cell.x;
+			other.y = cell.y;
 			other.invalidate();
+			away.delete(other);
+		};
+		for (let moved = true; moved;) {
+			moved = false;
+			for (const [other, start] of away) {
+				if (hasCollisions({ ...other, x: start.x, y: start.y }, Object.values(gridParams.items))) continue;
+				moveTo(other, start);
+				moved = true;
+			}
+		}
+		for (const [other, start] of away) {
+			const free = freeCellIfOverlapping(other, start);
+			if (free) moveTo(other, free);
 		}
 		shiftState = undefined;
 		gridParams.setDragTarget(null);
+	}
+
+	/** Items the drag moved, and the app did not move since, with the cell each started in. */
+	function displacedByDrag(): Map<LayoutItem, Placed> {
+		const away = new Map<LayoutItem, Placed>();
+		for (const [otherId, start] of shiftSnapshot) {
+			const other = gridParams.items[otherId];
+			const expected = shiftExpected.get(otherId);
+			if (!other || !expected || other.x !== expected.x || other.y !== expected.y) continue;
+			if (other.x !== start.x || other.y !== start.y) away.set(other, start);
+		}
+		return away;
+	}
+
+	/** The free cell nearest `start` when `other` overlaps another item where it is, else null. */
+	function freeCellIfOverlapping(other: LayoutItem, start: Placed): { x: number; y: number } | null {
+		const rest = Object.values(gridParams.items).filter((it) => it.id !== other.id);
+		if (!hasCollisions(other, rest)) return null;
+		return nearestFree(other, start, rest, { cols: gridParams.maxCols, rows: gridParams.maxRows });
 	}
 
 	function moveWithShift(newX: number, newY: number) {

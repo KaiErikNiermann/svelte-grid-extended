@@ -191,6 +191,24 @@ describe('shift collision under hostile input', () => {
 		expect(at(grid, 'n')).toEqual({ x: 1, y: 1 });
 	});
 
+	// Found by the Bombadil spec in tests/bombadil/: c makes way by wrapping to (0,2), which bumps
+	// b onto (1,2). The cancel looked at b first, found its cell still held by c, and never
+	// came back to it after c left, so b stayed on the cell a returned to.
+	test('a cancelled drag puts every item back, also one whose cell frees up only after another returns', async () => {
+		const start = [item('a', 1, 1, 2, 2), item('b', 0, 2, 1, 2), item('c', 3, 1)];
+		const grid = await mountShift(start);
+		await grid.dragSteps('a', [
+			[1, 0],
+			() => {
+				cancelPointer();
+			}
+		]);
+		await grid.settle();
+
+		expect(problems(grid)).toEqual([]);
+		expect(grid.component.snapshot()).toEqual(start);
+	});
+
 	test('a press without a move changes nothing and releases the drag target', async () => {
 		const grid = await mountShift([item('a', 0, 0), item('b', 1, 0)]);
 		await grid.dragSteps('a', []);
