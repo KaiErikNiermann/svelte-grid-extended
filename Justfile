@@ -53,6 +53,10 @@ test-file file:
     pnpm exec svelte-kit sync
     pnpm exec vitest run {{ file }}
 
+# Explore /fuzz with Bombadil and check the grid's invariants; mode: none|push|compress|shift
+fuzz-grid mode="push" limit="5m" port="14310":
+    tests/bombadil/run.sh "{{ mode }}" "{{ limit }}" "{{ port }}"
+
 # Unit tests with a coverage report in coverage/
 coverage:
     pnpm coverage
