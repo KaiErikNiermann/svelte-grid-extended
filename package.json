@@ -66,6 +66,7 @@
 		"svelte": "^5.15.0"
 	},
 	"devDependencies": {
+		"@antithesishq/bombadil": "0.8.1",
 		"@eslint/js": "^9.39.5",
 		"@playwright/test": "^1.62.1",
 		"@sveltejs/adapter-auto": "^8.0.0",
