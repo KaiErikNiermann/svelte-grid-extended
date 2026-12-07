@@ -165,7 +165,7 @@ describe.skipIf(!canForceGc)('garbage collection', () => {
 	test.each(MODES)('grids destroyed mid-drag do not accumulate (%s)', async (collision) => {
 		const refs: WeakRef<Element>[] = [];
 		for (let g = 0; g < 6; g++) refs.push(await destroyMidDrag(collision));
-		// A leak would keep all six; see RETAINED_GRIDS for the one Chromium keeps.
+		// A leak would keep all six; see RETAINED_GRIDS for the ones Chromium keeps.
 		const alive = await stillReachable(refs);
 		expect(alive.length).toBeLessThanOrEqual(RETAINED_GRIDS);
 	});

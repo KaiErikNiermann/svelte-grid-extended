@@ -96,8 +96,8 @@ async function forgetLastPointerTarget(): Promise<void> {
 }
 
 /**
- * How many destroyed grids an engine may keep, however many were destroyed. Chromium keeps one
- * through V8 object shapes that outlive the objects that made them (heap snapshots,
+ * How many destroyed grids an engine may keep, however many were destroyed. Chromium keeps up to
+ * two through V8 object shapes that outlive the objects that made them (heap snapshots,
  * 2026-11-11), neither a leak in the library:
  * - the target of a pointer event Svelte delegated, through the currentTarget getter Svelte
  *   defines on the event (NativeContext -> PointerEvent template -> Map -> DescriptorArray ->
@@ -105,10 +105,13 @@ async function forgetLastPointerTarget(): Promise<void> {
  * - the latest test fixture, through the getters on the object Svelte's legacy component API
  *   returns to testing-library (legacy_api -> FeedbackVector -> AllocationSite -> Map ->
  *   DescriptorArray -> `get add` -> controller -> the grid).
- * Which one is kept depends on which objects V8 saw first, so a check allows one grid and fails
- * when they accumulate: a planted leak keeps every grid.
+ * The two are independent, so each can hold a different grid: usually they hold the same one or
+ * only one holds a grid from the check, but a CI run on 2026-12-07 (Chromium at 1.5x, run
+ * 47804162111) kept two of the six grids destroyed mid-drag. Which grids are kept depends on which
+ * objects V8 saw first, so a check allows two and fails when grids accumulate: a planted leak
+ * keeps every grid (6 of 6 mid-drag, 30 of 30 otherwise).
  */
-export const RETAINED_GRIDS = IN_JSDOM ? 0 : 1;
+export const RETAINED_GRIDS = IN_JSDOM ? 0 : 2;
 
 /**
  * Runs full collections until finalisation has had a chance to run: gc() from Node's
