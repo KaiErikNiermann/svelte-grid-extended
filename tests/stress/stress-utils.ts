@@ -50,24 +50,6 @@ export function heapUsed(): number | undefined {
 }
 export const canMeasureHeap = heapUsed() !== undefined;
 
-/**
- * Empties jsdom's selector cache. nwsapi keeps the result list of the last query for every
- * selector string, so a removed grid stayed reachable from
- * `document._nwsapi.selectResolvers['.svelte-grid-extended'].results` (traced in a heap
- * snapshot). Browsers have no such cache. See .upstream-issues/nwsapi-*.
- */
-function clearSelectorCache(): void {
-	const impl = Object.getOwnPropertySymbols(document).find((s) => s.description === 'impl');
-	if (!impl) throw new Error('jsdom document internals not found; the leak checks would report false leaks');
-	const internals = (document as unknown as Record<symbol, { _nwsapi?: { selectResolvers?: unknown } }>)[impl];
-	// nwsapi is created on the first query; before that there is nothing cached.
-	const cache = internals?._nwsapi?.selectResolvers;
-	if (cache instanceof Map) cache.clear();
-	else if (cache && typeof cache === 'object') {
-		for (const key of Object.keys(cache)) delete (cache as Record<string, unknown>)[key];
-	}
-}
-
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /**
@@ -119,8 +101,7 @@ export const RETAINED_GRIDS = IN_JSDOM ? 0 : 2;
  */
 export async function collectGarbage(): Promise<void> {
 	if (!gc) throw new Error('gc() is missing: run the stress project or Chromium, which expose it');
-	if (IN_JSDOM) clearSelectorCache();
-	else await forgetLastPointerTarget();
+	if (!IN_JSDOM) await forgetLastPointerTarget();
 	for (let i = 0; i < 4; i++) {
 		await nextTask();
 		gc();
