@@ -6,12 +6,9 @@ import { escapeSvelte } from 'mdsvex';
 import { codeToHtml } from 'shiki';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SHIKI_OPTIONS } from '../src/lib/shiki-options.ts';
 import { createTwoslasher } from './twoslash-svelte-props.ts';
 
-const SHIKI_THEMES = {
-	light: 'github-light',
-	dark: 'github-dark'
-};
 const SUPPORTED_LANGUAGES = new Set([
 	'svelte',
 	'html',
@@ -104,7 +101,7 @@ export async function highlight(
 	try {
 		const html = await codeToHtml(code, {
 			lang: safeLang,
-			themes: SHIKI_THEMES,
+			...SHIKI_OPTIONS,
 			meta: { __raw: meta ?? '' },
 			transformers: [twoslash]
 		});

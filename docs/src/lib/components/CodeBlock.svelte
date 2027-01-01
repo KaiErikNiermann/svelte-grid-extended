@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Copy, Check } from 'lucide-svelte';
 	import { codeToHtml } from 'shiki/bundle/web';
+	import { SHIKI_OPTIONS } from '#lib/shiki-options.ts';
 	import { cn } from '#lib/utils/index.ts';
 
 	interface Props {
@@ -46,10 +47,7 @@
 		highlighted = null;
 		codeToHtml(code, {
 			lang: safeLang,
-			themes: {
-				light: 'github-light',
-				dark: 'github-dark'
-			}
+			...SHIKI_OPTIONS
 		})
 			.then((html) => {
 				if (token === highlightToken) {
