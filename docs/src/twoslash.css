@@ -109,7 +109,9 @@
 		margin: 0;
 		padding: 0;
 		overflow: visible;
-		background: transparent;
+		/* Shiki writes the light theme's colours inline, which only !important overrides. */
+		background: transparent !important;
+		color: inherit !important;
 		box-shadow: none;
 		white-space: inherit;
 	}
