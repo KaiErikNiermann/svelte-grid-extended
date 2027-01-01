@@ -4,7 +4,7 @@
 	import { coordinate2size, calcPosition, snapOnMove, snapOnResize, type SnapGridParams } from './utils/item';
 	import { blockingRow, hasCollisions, getCollisions, getAvailablePosition } from './utils/grid';
 	import { assignBox, parseCoordinate, parseSize, type Box } from './utils/placement';
-	import { displaceStep, nearestFree, type DragState, type Placed } from './utils/displace';
+	import { displaceStep, inside, nearestFree, type DragState, type Placed } from './utils/displace';
 	import { leftPress, waitsForPress } from './utils/press';
 
 	import type { LayoutItem, GridItemProps } from './types';
@@ -234,9 +234,10 @@
 	/**
 	 * In `none` mode, the boxes the preview took during this gesture, oldest first; the first is
 	 * where the gesture started. A drag or resize never takes an occupied cell, and when the app
-	 * puts an item under the preview mid-gesture (adds one, moves one by its props), the preview
-	 * steps back along this trail to the last box that is still free. The new item stays where
-	 * the app put it: none never moves another item.
+	 * puts an item under the preview mid-gesture (adds one, moves one by its props) or shrinks
+	 * the grid so the preview lies outside it, the preview steps back along this trail to the
+	 * last box that is still free. The new item stays where the app put it: none never moves
+	 * another item.
 	 */
 	let trail: Box[] = [];
 
@@ -253,14 +254,18 @@
 		if (!last || last.x !== box.x || last.y !== box.y || last.w !== box.w || last.h !== box.h) trail.push(box);
 	}
 
+	/** Whether the preview cannot be at `next`: it is outside the grid, or another item is there. */
+	function isTaken(next: LayoutItem, others: LayoutItem[]): boolean {
+		return !inside(next, { cols: gridParams.maxCols, rows: gridParams.maxRows }) || hasCollisions(next, others);
+	}
+
 	/**
 	 * Steps the preview back to the latest free box on its trail. When even the start is taken,
-	 * the preview returns there anyway, so the drop keeps the item where it is: that overlap
-	 * came from the app, which none mode allows.
+	 * the preview returns there anyway, so the drop keeps the item where the grid has it now.
 	 */
 	function retreatToFree(others: LayoutItem[]) {
 		let at = trail.length - 1;
-		while (at > 0 && hasCollisions({ ...previewItem, ...trail[at] }, others)) at--;
+		while (at > 0 && isTaken({ ...previewItem, ...trail[at] }, others)) at--;
 		const back = trail[at] ?? gestureStart;
 		trail.length = at + 1;
 		previewItem = { ...previewItem, ...back };
@@ -268,11 +273,12 @@
 
 	$effect(() => {
 		if (!active || gridParams.collision !== 'none') return;
-		// Tracks the items and the fields the check reads, so it runs again when another item is
-		// added, moved or resized into the preview. The preview itself only ever moves to free boxes.
+		// Tracks the items, the grid's limits and the fields the check reads, so it runs again when
+		// another item is added, moved or resized into the preview, or the grid shrinks past it.
+		// The preview itself only ever moves to free boxes.
 		const others = Object.values(gridParams.items);
 		const preview = untrack(() => previewItem);
-		if (hasCollisions(preview, others)) untrack(() => retreatToFree(others));
+		if (isTaken(preview, others)) untrack(() => retreatToFree(others));
 	});
 
 	// MOVE ITEM LOGIC
