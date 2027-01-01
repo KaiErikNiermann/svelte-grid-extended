@@ -23,7 +23,7 @@ export const item = (id: string, x: number, y: number, w = 1, h = 1): LayoutSpec
 
 /**
  * Registers per-test setup: `ResizeObserver` is replaced by one the test fires by hand (a
- * browser fires it after layout), pointer capture is stubbed (jsdom lacks it), and every
+ * browser fires it after layout), pointer capture is stubbed in jsdom, and every
  * mounted grid is cleaned up afterwards.
  */
 export function useLayoutHarness(): {
@@ -50,7 +50,8 @@ export function useLayoutHarness(): {
 				}
 			}
 		);
-		// jsdom has no pointer capture; a real browser keeps its own, which real input exercises.
+		// Synthetic events have no active pointer to capture; a real browser keeps its own
+		// capture, which real input exercises.
 		if (IN_JSDOM) {
 			HTMLElement.prototype.setPointerCapture = () => {};
 			HTMLElement.prototype.releasePointerCapture = () => {};

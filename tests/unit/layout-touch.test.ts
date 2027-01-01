@@ -27,7 +27,7 @@ afterEach(() => {
 	if (!IN_JSDOM) window.scrollTo(0, 0);
 });
 
-/** A synthetic touch pointer event; jsdom has no PointerEvent, so the fields are added by hand. */
+/** A synthetic touch pointer event: a mouse event with the pointer fields added by hand. */
 function syntheticTouch(target: EventTarget, type: string, x: number, y: number, finger: number) {
 	const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
 	Object.defineProperties(event, { pointerType: { value: 'touch' }, pointerId: { value: 10 + finger } });
@@ -232,8 +232,7 @@ describe.skipIf(!IN_JSDOM && !IN_CHROMIUM)('touch input', () => {
 const touchAction = (grid: MountedLayout, id: string) =>
 	grid.container.querySelector<HTMLElement>(`.it-${id}`)!.style.touchAction;
 
-// jsdom's style object drops touch-action, and so does the attribute it writes back.
-describe.skipIf(IN_JSDOM)('touch-action on items', () => {
+describe('touch-action on items', () => {
 	test('a draggable item lets a finger scroll the page until a drag starts', async () => {
 		const grid = mountLayout({ grid: { cols: 4, ...FIXED_SIZE }, items: [item('a', 0, 0)] });
 		await grid.settle();
