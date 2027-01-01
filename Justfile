@@ -87,6 +87,10 @@ check-docs:
     pnpm check:docs
     pnpm --dir docs build
 
+# WCAG AA text contrast on every docs page, both themes, popups open (needs `just docs` running)
+check-contrast url="http://localhost:5173":
+    node docs/scripts/contrast.mjs "{{ url }}"
+
 # Preview the built docs site
 docs-preview:
     pnpm --dir docs preview
