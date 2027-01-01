@@ -23,7 +23,8 @@
 			</div>
 		</aside>
 		<main class="flex-1 min-w-0">
-			<div class="w-full max-w-5xl py-8">
+			<!-- A page with side-by-side demos marks itself data-wide to use the room a wide screen has. -->
+			<div class="w-full max-w-5xl has-[[data-wide]]:max-w-7xl py-8">
 				{@render children()}
 			</div>
 		</main>

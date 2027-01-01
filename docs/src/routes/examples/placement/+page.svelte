@@ -211,7 +211,7 @@
 			id: 'P8',
 			title: 'Revealing items with saved positions',
 			steps:
-				'Click "Reveal g1, g2 (preferred)", then "Hide g1, g2" and "Reveal g1, g2 (exact)" to compare. g1 was saved at (1, 0), under a; g2 at (2, 0), which is free.',
+				'Click "Reveal (preferred)", then "Hide both" and "Reveal (exact)" to compare. Both reveal g1 and g2: g1 was saved at (1, 0), under a; g2 at (2, 0), which is free.',
 			expect: {
 				none: 'preferred: g2 gets its saved cell (2, 0); g1 takes the free cell nearest its own, (0, 1), and a stays put. exact: g1 overlaps a.',
 				push: 'preferred: as in none, g2 at (2, 0) and g1 at (0, 1). exact: g1 takes the first free cell, (2, 0), and pushes g2 on to (3, 0).',
@@ -225,7 +225,7 @@
 			items: [cell('a', 0, 0, 2, 1)],
 			actions: [
 				{
-					label: 'Reveal g1, g2 (preferred)',
+					label: 'Reveal (preferred)',
 					apply: (items) => [
 						...items,
 						{ ...cell('g1', 1, 0), placement: 'preferred' },
@@ -234,12 +234,12 @@
 					enabled: (items) => !items.some((it) => it.id.startsWith('g'))
 				},
 				{
-					label: 'Reveal g1, g2 (exact)',
+					label: 'Reveal (exact)',
 					apply: (items) => [...items, cell('g1', 1, 0), cell('g2', 2, 0)],
 					enabled: (items) => !items.some((it) => it.id.startsWith('g'))
 				},
 				{
-					label: 'Hide g1, g2',
+					label: 'Hide both',
 					apply: (items) => items.filter((it) => !it.id.startsWith('g')),
 					enabled: (items) => items.some((it) => it.id.startsWith('g'))
 				}
@@ -299,7 +299,7 @@
 		</Note>
 	</div>
 
-	<div class="flex flex-col gap-12">
+	<div class="flex flex-col gap-12" data-wide>
 		{#each sections as section (section.id)}
 			<section class="flex flex-col gap-8">
 				<div class="prose">
@@ -345,10 +345,26 @@
 		grid-column: 1 / -1;
 	}
 
+	.case {
+		container-type: inline-size;
+	}
+
 	/* Each mode's card spans six of these rows (see ModeGrid), so cards in one row line up. */
 	.modes {
 		display: grid;
-		gap: 1.5rem;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: 1.5rem 1rem;
+	}
+
+	/* The four modes sit side by side, two by two or stacked, never three and one left over. */
+	@container (min-width: 28rem) {
+		.case[data-modes='many'] > .modes {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@container (min-width: 47rem) {
+		.case[data-modes='many'] > .modes {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 </style>
