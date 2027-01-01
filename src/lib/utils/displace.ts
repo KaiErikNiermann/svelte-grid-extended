@@ -74,7 +74,8 @@ function stepPast(item: Rect, from: Rect, dir: Direction, limits: DisplaceLimits
 	}
 }
 
-const inside = (r: Rect, limits: DisplaceLimits) =>
+/** Whether `r` lies wholly within the grid's limits. */
+export const inside = (r: Rect, limits: DisplaceLimits) =>
 	r.x >= 0 && r.y >= 0 && r.x + r.w <= limits.cols && r.y + r.h <= limits.rows;
 
 /** The cells at Chebyshev distance `r` from `near`, row by row. */

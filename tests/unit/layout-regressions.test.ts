@@ -201,6 +201,27 @@ const cases: { name: string; config: ScenarioConfig; ops: Op[] }[] = [
 				]
 			}
 		]
+	},
+	{
+		name: 'a none drop whose preview the shrinking grid left outside keeps off the other items',
+		config: { collision: 'none', rows: 0, withPatches: false },
+		ops: [
+			{ kind: 'addFree', w: 1, h: 1 },
+			{ kind: 'drag', pick: 0, dx: 3, dy: 0 },
+			{
+				kind: 'dragWild',
+				pick: 0,
+				fast: false,
+				steps: [
+					// Past the drag threshold, so the drag starts while the grid still has 4 columns.
+					{ kind: 'move', dx: 0.05, dy: 0 },
+					{ kind: 'op', op: { kind: 'cols', cols: 3 } },
+					{ kind: 'move', dx: 0, dy: 0 },
+					{ kind: 'op', op: { kind: 'addFree', w: 2, h: 1 } },
+					{ kind: 'op', op: { kind: 'cols', cols: 2 } }
+				]
+			}
+		]
 	}
 ];
 
